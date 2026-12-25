@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FormatFlow — Document, Spreadsheet &amp; Image Converter</title>
+  <meta
+    name="description"
+    content="Convert PDF to Word, Word to PDF, PDF to Excel, Excel to PDF, JPG to PNG, PNG to JPG, and merge multiple PDF files in one clean workspace."
+  />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2316202a'/%3E%3Cpath d='M18 7H10a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V13z' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M18 7v6h6' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M12.5 18.5l2.2 2.2 4.8-4.8' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="/" aria-label="FormatFlow home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <polyline points="14 2 14 8 20 8" />
+            <path d="M9 15l2 2 4-4" />
+          </svg>
+        </span>
+        <span class="brand-copy">
+          <span class="brand-name">FormatFlow</span>
+          <span class="brand-sub">File Converter Studio</span>
+        </span>
+      </a>
+      <div class="status-pill" id="engineStatus" role="status" aria-live="polite">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="engineStatusText">Checking engines…</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container workspace">
+    <section class="intro-row">
+      <div>
+        <h1>Convert and merge files cleanly.</h1>
+        <p class="intro-lead">
+          Pick a conversion tool, drop your files, adjust optional settings, and download the output right away. Files are deleted from the server immediately after download.
+        </p>
+      </div>
+    </section>
+
+    <div class="studio-grid">
+      <!-- Left Tool Navigation -->
+      <aside class="tool-rail" aria-label="Conversion tools">
+        <div class="filter-tabs" role="tablist" aria-label="Filter tools by category">
+          <button type="button" class="filter-tab active" data-category="all" role="tab" aria-selected="true">All</button>
+          <button type="button" class="filter-tab" data-category="documents" role="tab" aria-selected="false">Docs</button>
+          <button type="button" class="filter-tab" data-category="images" role="tab" aria-selected="false">Images</button>
+          <button type="button" class="filter-tab" data-category="pdf" role="tab" aria-selected="false">Merge</button>
+        </div>
+
+        <nav class="tool-list" id="toolList"></nav>
+      </aside>
+
+      <!-- Main Workbench -->
+      <section class="workbench" aria-labelledby="activeToolTitle">
+        <div class="workbench-header">
+          <div class="tool-heading-group">
+            <div class="route-badges" id="activeRouteBadges"></div>
+            <h2 id="activeToolTitle">PDF to Word</h2>
+            <p id="activeToolDesc">Turn a PDF into an editable Word (.docx) document while preserving layout and tables.</p>
+          </div>
+          <span class="limit-tag" id="acceptHint">.PDF · max 50 MB</span>
+        </div>
+
+        <!-- Upload Dropzone -->
+        <div
+          class="dropzone"
+          id="dropzone"
+          tabindex="0"
+          role="button"
+          aria-label="Drop files here or click to browse"
+        >
+          <input type="file" id="fileInput" hidden />
+          <div class="dropzone-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="17 8 12 3 7 8" />
+              <line x1="12" y1="3" x2="12" y2="15" />
+            </svg>
+          </div>
+          <p class="dropzone-title" id="dropzoneTitle">Drop your PDF file here</p>
+          <p class="dropzone-sub">
+            or <span class="browse-link">browse from your device</span>
+          </p>
+          <p class="dropzone-meta" id="dropzoneMeta">Supports .pdf up to 50 MB</p>
+        </div>
+
+        <!-- File Queue -->
+        <div class="queue-section hidden" id="queueSection">
+          <div class="queue-header">
+            <span class="queue-title" id="queueSummary">1 file selected</span>
+            <div class="queue-actions">
+              <button type="button" class="text-btn" id="addMoreBtn">+ Add more</button>
+              <button type="button" class="text-btn muted" id="clearAllBtn">Clear</button>
+            </div>
+          </div>
+          <ul class="file-list" id="fileList"></ul>
+          <p class="reorder-hint hidden" id="reorderHint">
+            Drag items or use arrow buttons to set the exact page order in the merged PDF.
+          </p>
+        </div>
+
+        <!-- Contextual Options -->
+        <div class="options-section hidden" id="optionsSection">
+          <h3 class="options-label">Conversion options</h3>
+          <div class="options-grid" id="optionsContainer"></div>
+        </div>
+
+        <!-- Inline Error Alert -->
+        <div class="alert error hidden" id="errorBanner" role="alert">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" />
+            <line x1="12" y1="8" x2="12" y2="12" />
+            <line x1="12" y1="16" x2="12.01" y2="16" />
+          </svg>
+          <span id="errorText"></span>
+          <button type="button" class="alert-close" id="dismissErrorBtn" aria-label="Dismiss error">&times;</button>
+        </div>
+
+        <!-- Action Bar -->
+        <div class="action-bar" id="actionBar">
+          <span class="action-note" id="actionNote">Select a file to begin.</span>
+          <button type="button" class="primary-btn" id="convertBtn" disabled>
+            <span class="btn-spinner hidden" id="btnSpinner" aria-hidden="true"></span>
+            <span id="convertBtnLabel">Convert to Word</span>
+          </button>
+        </div>
+
+        <!-- Result Panel -->
+        <div class="result-panel hidden" id="resultPanel" role="status" aria-live="polite">
+          <div class="result-top">
+            <span class="result-check" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+            </span>
+            <div class="result-info">
+              <p class="result-title">Ready to download</p>
+              <p class="result-filename mono" id="resultFilename">document.docx</p>
+              <p class="result-summary" id="resultSummary">Converted 2 pages to editable DOCX</p>
+            </div>
+          </div>
+
+          <div class="result-metrics">
+            <div class="metric">
+              <span class="metric-label">Output size</span>
+              <span class="metric-value mono" id="resultSize">—</span>
+            </div>
+            <div class="metric">
+              <span class="metric-label">Duration</span>
+              <span class="metric-value mono" id="resultDuration">—</span>
+            </div>
+            <div class="metric">
+              <span class="metric-label">Format</span>
+              <span class="metric-value mono" id="resultFormat">—</span>
+            </div>
+          </div>
+
+          <div class="result-actions">
+            <a class="primary-btn download-btn" id="downloadLink" download>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              Download file
+            </a>
+            <a class="secondary-btn hidden" id="previewLink" target="_blank" rel="noopener">Open / preview</a>
+            <button type="button" class="secondary-btn" id="convertAnotherBtn">Convert another</button>
+          </div>
+          <p class="result-note">Download link stays active for 30 minutes so you can save it again anytime.</p>
+        </div>
+
+        <!-- Session History -->
+        <div class="history-section hidden" id="historySection">
+          <div class="history-header">
+            <h3>Recent in this session</h3>
+            <div class="history-actions">
+              <a class="history-bundle-btn" id="downloadAllLink" href="api/download-all" download="formatflow_converted.zip">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
+                </svg>
+                Download all (ZIP)
+              </a>
+              <button type="button" class="history-bundle-btn secondary hidden" id="saveFolderBtn">Save to folder</button>
+              <button type="button" class="text-btn muted" id="clearHistoryBtn">Clear list</button>
+            </div>
+          </div>
+          <ul class="history-list" id="historyList"></ul>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>FormatFlow · Local conversion engines (LibreOffice, pdf2docx, pdfplumber, Pillow, pypdf)</span>
+      <span>Temporary files expire automatically after 30 minutes or when cleared.</span>
+    </div>
+  </footer>
+
+  <script src="static/app.js?v=3"></script>
+</body>
+</html>
